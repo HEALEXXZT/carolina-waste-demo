@@ -12,6 +12,7 @@ PHONE = '<a href="tel:+18435761100">843-576-1100</a>'
 HOME = "services/residential"
 BIZ = "services/commercial"
 RENT = HOME + "/residential-roll-off"
+JOBS_URL = "https://careers.wasteconnections.com/us/en/search-results?keywords=&location=North+Charleston%2C+SC%2C+USA&p=ChIJ4_kLOK9j_ogRcE30S8CaHgc"
 APP = "wasteconnect-plus-app"
 PORTAL = "https://myaccount.wcicustomer.com/"
 APPLE = "https://apps.apple.com/us/app/wasteconnect/id6751504827"
@@ -237,7 +238,7 @@ def header():
     def navitem(p, label=None):
         active = ' aria-current="page"' if current==p else ''
         dest = p if p.startswith("https://") else href(p)
-        return f'<a href="{dest}"{active}>{escape(label or pages[p][0])}</a>'
+        return f'<a href="{escape(dest, quote=True)}"{active}>{escape(label or pages[p][0])}</a>'
     sections = [
         ("Services", [("For home",[(HOME,"Residential services")]+[(p,t) for p,t,_,_,g in services if g==HOME]),
                       ("For business",[(BIZ,"Commercial services")]+[(p,t) for p,t,_,_,g in services if g==BIZ]),
@@ -245,17 +246,18 @@ def header():
         ("Schedule",[("",[("pickup-schedule","Pickup schedule"),("pickup-schedule#holidays","Hours & holidays"),("customer-service-missed-pick-up","Report a missed pickup")])]),
         ("Contact",[("",[("contact-us","Contact us"),("locations","Our locations"),("request-quote","Request a quote"),*[(p,t) for p,(t,_) in support.items()],("faq","Frequently asked questions")])]),
         ("My Account",[("",[(PORTAL,"Sign in to MyAccount"),("bill-pay","Pay my bill"),("make-a-payment","One-time payment"),(APP,"WasteConnect+ app")])]),
-        ("Our Company",[("",[("about","About us"),("locations","Our locations"),("https://careers.wasteconnections.com/","Employment"),("https://sustainability.wasteconnections.com/","Sustainability"),("sitemap","Site directory"),("search","Search the site")])])]
+        ("Our Company",[("",[("about","About us"),("locations","Our locations"),(JOBS_URL,"Employment"),("https://sustainability.wasteconnections.com/","Sustainability"),("sitemap","Site directory"),("search","Search the site")])])]
     def dropdown(name,columns):
         content=''.join('<div>'+(f'<strong>{heading}</strong>' if heading else '')+''.join(navitem(p,t) for p,t in items)+'</div>' for heading,items in columns)
         return f'<details class="nav-group"><summary>{name}</summary><div class="nav-list{" nav-wide" if len(columns)>1 else ""}">{content}</div></details>'
-    groups=''.join(dropdown(name,cols) for name,cols in sections)
-    shortcuts = ''.join(navitem(p,t) for p,t in [("pickup-schedule","Schedule"),("contact-us","Contact"),("bill-pay","My Account")])
+    groups=''.join(dropdown(name,cols) for name,cols in sections) + navitem(JOBS_URL, "Jobs")
+    shortcuts = ''.join(navitem(p,t) for p,t in [("pickup-schedule","Schedule"),("contact-us","Contact"),("bill-pay","My Account"),(JOBS_URL,"Jobs")])
     promo = link(APP,icon("calendar")+'<b>WasteConnect+</b><span>Pickup reminders and bill pay on your phone.</span><u>Get the app</u>',"app-strip")
     return f'''<a class="skip" href="#main">Skip to content</a><div class="load-line" aria-hidden="true"></div>{promo}<header class="mast"><div class="utility"><div class="wrap"><div class="account-links">{shortcuts}</div></div></div><div class="wrap navbar">{link("",wordmark(),"logo")}<nav aria-label="Main navigation">{groups}</nav><div class="top-phone">{icon("phone")}{PHONE}</div>{link("start-service","Start service","button nav-start")}<button type="button" class="menu" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open site menu">{icon("menu")}</button></div><nav class="mobile-menu wrap" id="mobile-menu" aria-label="Site menu" hidden>{navitem("","Home")}{groups}{navitem("start-service","Start service")}{PHONE}</nav></header>'''
 
 def footer():
     nav="".join(link(p,l) for p,l in [("services","All services"),("locations","Locations"),("about","Our company"),("sitemap","Site directory"),("search","Search")])
+    nav += f'<a href="{escape(JOBS_URL, quote=True)}">Jobs</a>'
     dock=''.join(f'<a href="{href(p)}" data-tab="{key}"'+(' aria-current="page"' if current==p else '')+f'>{icon(ic)}<span>{t}</span></a>' for p,key,ic,t in [("","home","home","Home"),("services","services","grid","Services"),("start-service","start","dumpster","Start service"),("locations","places","pin","Locations")])
     dock+=f'<button type="button" class="dock-menu" aria-controls="mobile-menu" aria-expanded="false">{icon("menu")}Menu</button>'
     return '<footer><div class="wrap footgrid"><div>'+link("",wordmark(),"logo")+'<p>4230 Domino Avenue<br>North Charleston, SC 29405</p>'+PHONE+'</div><nav aria-label="Footer">'+nav+'</nav><div class="footer-app"><strong>WasteConnect+</strong><p>Manage service on your phone.</p>'+link(APP,"About the app")+store_links()+'</div><nav aria-label="Policies">'+''.join(link(p) for p in ["privacy-policy","terms-of-use","charges-and-fees"])+'</nav></div><div class="wrap fine">Carolina Waste · Independent design preview</div></footer><nav class="dock" aria-label="Quick navigation">'+dock+'</nav>'
